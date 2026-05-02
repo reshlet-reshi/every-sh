@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+
+# 1.
+# Print or lint "nuggets" in a file.
+#
+# A nugget is a contiguous group of non-blank lines. One or
+# more blank lines ends the current nugget.
+
+# 2.
+from __future__ import annotations
+
+# 3.
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+import re
+
+
+# 4.
+# These are the style limits from AGENTS.md.
+MAX_LINE_LENGTH = 60
+MAX_NUGGET_LINES = 24
+NUMBERED_COMMENT = re.compile(r"^# ([1-9][0-9]*)\.")
+
+
+# 5.
+# Some file formats either do not support comments or are
+# prose documents where numbered code nuggets would be
+# noisy.
+NUMBERING_EXCLUDED_SUFFIXES = {
+    ".json",
+    ".md",
+}
+
+
+# 6.
+# Keep parsed command-line state in one small value.
+@dataclass(frozen=True)
+class Args:
+    path: Path
+    lint: bool
+
+
+# 7.
+# Accept either:
+#
+#   nuggets/nuggets FILE
+#   nuggets/nuggets --lint FILE
+def parse_args(argv: list[str]) -> Args:
+    lint = False
+    rest = argv[1:]
+
+# 8.
+    if rest and rest[0] == "--lint":
+        lint = True
+        rest = rest[1:]
+
+# 9.
+    if len(rest) != 1:
+        print(
+            "usage: nuggets/nuggets [--lint] FILE",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+
+# 10.
+    return Args(
+        path=Path(rest[0]),
+        lint=lint,
+    )
+
+
+# 11.
+# Yield inclusive line ranges for each non-blank block.
+#
+# The line numbers are 1-based because those are the numbers
+# editors and terminal tools usually show.
+def nugget_ranges(
+    lines: list[str],
+) -> list[tuple[int, int]]:
+    ranges: list[tuple[int, int]] = []
+    start: int | None = None
+
+# 12.
+    for line_number, line in enumerate(lines, start=1):
+        if line.strip():
+            if start is None:
+                start = line_number
+            continue
+
+# 13.
+        if start is not None:
+            ranges.append((start, line_number - 1))
+            start = None
+
+# 14.
+    if start is not None:
+        ranges.append((start, len(lines)))
+
+# 15.
+    return ranges
+
+
+# 16.
+# Print one inclusive line range per nugget.
+def print_ranges(lines: list[str]) -> None:
+    for number, (start, end) in enumerate(
+        nugget_ranges(lines),
+        start=1,
+    ):
+        print(f"nugget {number}: lines {start}-{end}")
+
+
+# 17.
+# Yield lint messages for lines that exceed the width limit.
+def lint_long_lines(
+    path: Path,
+    lines: list[str],
+) -> list[str]:
+    messages: list[str] = []
+
+# 18.
+    for line_number, line in enumerate(lines, start=1):
+        length = len(line)
+        if length > MAX_LINE_LENGTH:
+            messages.append(
+                f"{path}:{line_number}: "
+                f"line is {length} columns"
+            )
+
+# 19.
+    return messages
+
+
+# 20.
+# Yield lint messages for nuggets that exceed the line-count
+# limit.
+def lint_long_nuggets(
+    path: Path,
+    lines: list[str],
+) -> list[str]:
+    messages: list[str] = []
+
+# 21.
+    for number, (start, end) in enumerate(
+        nugget_ranges(lines),
+        start=1,
+    ):
+        length = end - start + 1
+        if length > MAX_NUGGET_LINES:
+            messages.append(
+                f"{path}:nugget {number}: "
+                f"lines {start}-{end} has {length} lines"
+            )
+
+# 22.
+    return messages
+
+
+# 23.
+# Return true when numbered `#` comment nuggets should be
+# checked for this file.
+def needs_numbered_nuggets(path: Path) -> bool:
+    return path.suffix not in NUMBERING_EXCLUDED_SUFFIXES
+
+
+# 24.
+# Return true when a line is a `#` comment.
+def is_comment_line(line: str) -> bool:
+    return line.lstrip().startswith("#")
+
+
+# 25.
+# A shebang can be the first nugget without a number.
+#
+# It must be alone so the next nugget can start the numbered
+# sequence clearly.
+def is_shebang_nugget(
+    lines: list[str],
+    start: int,
+    end: int,
+) -> bool:
+    first_line = lines[start - 1]
+    return (
+        start == 1
+        and end == 1
+        and first_line.startswith("#!")
+    )
+
+
+# 26.
+# Return ranges for nuggets that count as rich file content.
+#
+# This skips the optional shebang nugget.
+def rich_nugget_ranges(
+    lines: list[str],
+) -> list[tuple[int, int]]:
+    ranges: list[tuple[int, int]] = []
+
+# 27.
+    for start, end in nugget_ranges(lines):
+        if is_shebang_nugget(lines, start, end):
+            continue
+        ranges.append((start, end))
+
+# 28.
+    return ranges
+
+
+# 29.
+# Return true when every line in a nugget is a comment.
+def is_pure_comment_nugget(
+    lines: list[str],
+    start: int,
+    end: int,
+) -> bool:
+    return all(
+        is_comment_line(line)
+        for line in lines[start - 1 : end]
+    )
+
+
+# 30.
+# Yield lint messages for missing or out-of-order nugget
+# numbers.
+def lint_nugget_numbers(
+    path: Path,
+    lines: list[str],
+) -> list[str]:
+    if not needs_numbered_nuggets(path):
+        return []
+
+# 31.
+    messages: list[str] = []
+    expected = 1
+
+# 32.
+    for number, (start, end) in enumerate(
+        rich_nugget_ranges(lines),
+        start=1,
+    ):
+        first_line = lines[start - 1]
+        match = NUMBERED_COMMENT.match(first_line)
+
+# 33.
+        if not match:
+            messages.append(
+                f"{path}:nugget {number}: "
+                f"line {start} should start "
+                f"with '# {expected}.'"
+            )
+            expected += 1
+            continue
+
+# 34.
+        actual = int(match.group(1))
+        if actual != expected:
+            messages.append(
+                f"{path}:nugget {number}: "
+                f"expected '# {expected}.' "
+                f"but found '# {actual}.'"
+            )
+
+# 35.
+        expected += 1
+
+# 36.
+    return messages
+
+
+# 37.
+# Yield lint messages for rich file nugget shape.
+def lint_rich_nugget_shape(
+    path: Path,
+    lines: list[str],
+) -> list[str]:
+    if not needs_numbered_nuggets(path):
+        return []
+
+# 38.
+    messages: list[str] = []
+    ranges = rich_nugget_ranges(lines)
+
+# 39.
+    if not ranges:
+        return [
+            f"{path}: expected at least one numbered nugget"
+        ]
+
+# 40.
+    start, end = ranges[0]
+    if not is_pure_comment_nugget(lines, start, end):
+        messages.append(
+            f"{path}:nugget 1: first nugget must be "
+            f"comment-only"
+        )
+
+# 41.
+    for number, (start, end) in enumerate(
+        ranges[1:],
+        start=2,
+    ):
+        if is_pure_comment_nugget(lines, start, end):
+            messages.append(
+                f"{path}:nugget {number}: "
+                f"needs code after its comment"
+            )
+
+# 42.
+    return messages
+
+
+# 43.
+# Print lint findings. Return success only when none were
+# found.
+def lint(path: Path, lines: list[str]) -> int:
+    messages = [
+        *lint_long_lines(path, lines),
+        *lint_long_nuggets(path, lines),
+        *lint_nugget_numbers(path, lines),
+        *lint_rich_nugget_shape(path, lines),
+    ]
+
+# 44.
+    for message in messages:
+        print(message)
+
+# 45.
+    return 1 if messages else 0
+
+
+# 46.
+# Read the file as text, then run the requested mode.
+def main(argv: list[str]) -> int:
+    args = parse_args(argv)
+    lines = args.path.read_text().splitlines()
+
+# 47.
+    if args.lint:
+        return lint(args.path, lines)
+
+# 48.
+    print_ranges(lines)
+    return 0
+
+
+# 49.
+# Running this file directly performs the selected mode.
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

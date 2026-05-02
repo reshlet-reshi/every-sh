@@ -1,0 +1,97 @@
+#!/bin/sh
+
+# 1.
+# Run the project checks without writing Python bytecode.
+#
+# This script is intentionally small: it should be the one
+# command humans and agents run before handing work back.
+
+# 2.
+set -eu
+
+# 3.
+# Keep Python from creating __pycache__ directories while
+# this check script compiles or runs Python files.
+PYTHONDONTWRITEBYTECODE=1
+export PYTHONDONTWRITEBYTECODE
+
+# 4.
+# Find the repository root from this script path. The check
+# script is meant to be run as nuggets/check, not through
+# PATH.
+script_dir=${0%/*}
+
+# 5.
+if [ "$script_dir" = "$0" ]; then
+  script_dir=.
+fi
+
+# 6.
+# Turn the script directory into an absolute path.
+script_dir_abs=$(
+  CDPATH='' cd "$script_dir" 2>/dev/null && pwd
+)
+
+# 7.
+# The check script lives in nuggets/, so the project root is
+# one directory above the script directory.
+root=$(
+  CDPATH='' cd "$script_dir_abs/.." 2>/dev/null && pwd
+)
+
+# 8.
+# Shell syntax checks catch parse errors without running the
+# scripts.
+sh -n "$root/every-sh/every-sh"
+sh -n "$root/every-sh/ensure-python.sh"
+sh -n "$root/every-sh/examples/install-docker.sh"
+sh -n "$root/nuggets/check"
+
+# 9.
+# Python syntax checks parse source in memory. -B is the
+# command-line form of "do not write bytecode"; the
+# environment variable above covers child Python processes
+# too.
+python3 -B "$root/nuggets/check-python-syntax" \
+  "$root/every-sh/everysh/__init__.py" \
+  "$root/every-sh/everysh/cli.py" \
+  "$root/nuggets/nuggets" \
+  "$root/nuggets/check-python-syntax"
+
+# 10.
+# Nugget lint enforces the local line and block-size style
+# for root-level project files.
+"$root/nuggets/nuggets" --lint "$root/AGENTS.md"
+"$root/nuggets/nuggets" --lint "$root/README.md"
+"$root/nuggets/nuggets" --lint \
+  "$root/.vscode/extensions.json"
+
+# 11.
+# Lint generic and every-sh-specific documentation.
+"$root/nuggets/nuggets" --lint \
+  "$root/docs/c-string-literals.md"
+"$root/nuggets/nuggets" --lint \
+  "$root/every-sh/docs/BOOTSTRAP.md"
+"$root/nuggets/nuggets" --lint \
+  "$root/every-sh/docs/USAGE.md"
+"$root/nuggets/nuggets" --lint \
+  "$root/every-sh/docs/sh-string-literals.md"
+
+# 12.
+# Lint the every-sh component source files.
+"$root/nuggets/nuggets" --lint "$root/every-sh/every-sh"
+"$root/nuggets/nuggets" --lint \
+  "$root/every-sh/ensure-python.sh"
+"$root/nuggets/nuggets" --lint \
+  "$root/every-sh/examples/install-docker.sh"
+"$root/nuggets/nuggets" --lint \
+  "$root/every-sh/everysh/__init__.py"
+"$root/nuggets/nuggets" --lint \
+  "$root/every-sh/everysh/cli.py"
+
+# 13.
+# Lint the nuggets component source files.
+"$root/nuggets/nuggets" --lint "$root/nuggets/check"
+"$root/nuggets/nuggets" --lint "$root/nuggets/nuggets"
+"$root/nuggets/nuggets" --lint \
+  "$root/nuggets/check-python-syntax"

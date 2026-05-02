@@ -1,0 +1,4 @@
+.every-sh/
+__pycache__/
+*.py[cod]
+.pytest_cache/

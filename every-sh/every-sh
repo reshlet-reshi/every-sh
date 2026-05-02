@@ -1,0 +1,150 @@
+#!/bin/sh
+
+# 1.
+# This is the small shell entrypoint for every-sh.
+#
+# It does only enough work to find this project directory,
+# make sure Python is available, then replace itself with
+# the Python CLI.
+
+# 2.
+# Stop as soon as something surprising happens.
+#
+#   -e: exit when a simple command fails.
+#   -u: exit when the script tries to use an unset variable.
+#
+# These options are helpful for tiny launcher scripts like
+# this one: if we cannot find Python or the project root, we
+# would rather fail loudly than limp forward in a half-known
+# state.
+set -eu
+
+# 3.
+# $0 is the path the shell used to start this script.
+# It might be:
+#
+#   every-sh/every-sh
+#   /home/me/project/every-sh/every-sh
+#   every-sh
+#
+# Put $0 into a named variable so the rest of the launcher
+# can talk about it in plain English.
+launcher_path=$0
+
+# 4.
+# Keep everything before the final slash in launcher_path.
+#
+#   ${launcher_path%/*}
+#
+# is POSIX shell parameter expansion. The "%/*" part
+# removes the shortest matching "slash plus anything" from
+# the end of launcher_path.
+#
+# Example:
+#
+#   every-sh/every-sh       -> every-sh
+#   /tmp/every-sh/every-sh  -> /tmp/every-sh
+#
+# If launcher_path does not contain a slash, there is
+# nothing to remove, so the value is unchanged.
+script_dir=${launcher_path%/*}
+
+# 5.
+# Build the error text for a launcher path with no slash.
+#
+# The mixed quotes below are one shell string. A rough C
+# equivalent would be:
+#
+#   "\nliteral $0 text\n  "
+#   launcher_path
+#   "\nmore literal text\n"
+#
+# See @every-sh/docs/sh-string-literals.md for details.
+error_message='
+every-sh: cannot find script directory from $0:
+  '"$launcher_path"'
+every-sh: run this as every-sh/every-sh
+every-sh: or some path containing "/"
+'
+
+# 6.
+# If script_dir is still identical to launcher_path, the
+# shell probably found this script through PATH. That is too
+# ambiguous for this launcher: we need a reliable project
+# root so we can find ensure-python.sh and everysh/cli.py.
+if [ "$script_dir" = "$launcher_path" ]; then
+  # Use "%s" so printf writes exactly the message we built.
+  printf '%s' "$error_message" >&2
+  exit 1
+fi
+
+# 7.
+# Turn script_dir into an absolute project root path.
+#
+# CDPATH='' prevents a user's CDPATH setting from making
+# `cd` print extra text or resolve relative paths in
+# surprising ways.
+#
+# The command substitution captures the output of `pwd` into
+# the variable named script_dir_abs. If the `cd` fails, the
+# `|| exit 1` makes the launcher stop immediately.
+script_dir_abs=$(
+  CDPATH='' cd "$script_dir" 2>/dev/null && pwd
+) || exit 1
+
+# 8.
+# The launcher lives at the root of the every-sh component,
+# so script_dir_abs is also the component root.
+root=$script_dir_abs
+
+# 9.
+# "bootstrap" is special because it is allowed to run before
+# Python exists.
+#
+# The first argument lives in $1. The ${1:-} form means
+# "use $1 if it is set, otherwise use an empty string." That
+# keeps `set -u` from treating "no arguments" as an error.
+if [ "${1:-}" = "bootstrap" ]; then
+  # Drop the word "bootstrap" from the argument list.
+  # After this, "$@" contains only the remaining arguments
+  # the user passed.
+  shift
+
+# 10.
+  # Replace this shell process with the Python bootstrap
+  # helper.
+  #
+  # `exec` is useful for launchers: once we know what real
+  # program should run, there is no reason to keep an extra
+  # shell process sitting in the middle.
+  exec "$root/ensure-python.sh" --install "$@"
+fi
+
+# 11.
+# For every other command, we need Python first.
+#
+# ensure-python.sh prints the Python executable when called
+# with --print. The --quiet flag keeps status chatter out of
+# stdout so the variable captures only the path.
+python=$(
+  "$root/ensure-python.sh" --print --quiet
+) || {
+  # If quiet lookup failed, run the helper once without
+  # --quiet so the user gets the friendly diagnostic telling
+  # them how to bootstrap or set EVERY_SH_PYTHON.
+  "$root/ensure-python.sh" || true
+
+# 12.
+  # The `|| true` above prevents `set -e` from exiting
+  # before we choose this explicit status code.
+  exit 1
+}
+
+# 13.
+# Replace this launcher with the Python CLI, forwarding all
+# original arguments.
+#
+# "$@" expands to the user's arguments as separate words.
+# Keeping the quotes is important: it preserves spaces and
+# empty arguments exactly.
+exec "$python" "$root/everysh/cli.py" "$@"

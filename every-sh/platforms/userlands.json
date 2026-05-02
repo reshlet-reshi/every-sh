@@ -1,0 +1,51 @@
+{
+  "docker_userlands": [
+    {
+      "name": "alpine",
+      "image": "alpine:latest",
+      "shell": "/bin/sh",
+      "package_manager": "apk",
+      "notes": "BusyBox ash, musl, apk"
+    },
+
+    {
+      "name": "debian",
+      "image": "debian:stable-slim",
+      "shell": "/bin/sh",
+      "package_manager": "apt-get",
+      "notes": "dash, glibc, apt"
+    },
+
+    {
+      "name": "ubuntu",
+      "image": "ubuntu:latest",
+      "shell": "/bin/sh",
+      "package_manager": "apt-get",
+      "notes": "dash, glibc, apt"
+    },
+
+    {
+      "name": "fedora",
+      "image": "fedora:latest",
+      "shell": "/bin/sh",
+      "package_manager": "dnf",
+      "notes": "glibc, dnf"
+    },
+
+    {
+      "name": "rocky",
+      "image": "rockylinux:9",
+      "shell": "/bin/sh",
+      "package_manager": "dnf",
+      "notes": "RHEL-like userland"
+    },
+
+    {
+      "name": "arch",
+      "image": "archlinux:latest",
+      "shell": "/bin/sh",
+      "package_manager": "pacman",
+      "notes": "rolling userland"
+    }
+  ]
+}
