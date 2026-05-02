@@ -1,0 +1,486 @@
+FancyGPT lets you beautify your threads, and store them for future reference or sharing with others.
+
+1.  Choose a style that you like
+2.  Add an optional snippet title
+3.  Exclude any messages that you don't want
+4.  Click and drag on ChatGPT messages to highlight content
+5.  Click "Save Image" to download your fancy snippet as an image
+6.  Click "Save PDF" to download your fancy snippet as a searchable PDF
+7.  Click "Save Text file" to download your fancy snippet as a text file (in markdown format)
+
+Note: This extension is reliant on ChatGPT's thread format and could break if things change.
+
+Don't show this info box each time
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+thing I want to work on today (first at least):  
+  
+take a simple example .sh script, and test it does what we expect across a WHOLE BUNCH of host platforms.  
+  
+first, using docker to use different user spaces  
+  
+then, using qemu to do different kernels, or even different arches!  
+  
+first order of business: what to name the project folder
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Here are some project-folder name ideas, from literal to fun:
+
+  
+
+**Literal / clear**
+
+  
+
+  
+*     
+    
+    `sh-platform-matrix`
+    
+      
+    
+  
+*     
+    
+    `shell-platform-lab`
+    
+      
+    
+  
+*     
+    
+    `script-compat-lab`
+    
+      
+    
+  
+*     
+    
+    `posix-test-matrix`
+    
+      
+    
+  
+*     
+    
+    `host-matrix`
+    
+      
+    
+  
+*     
+    
+    `shell-host-ci`
+    
+      
+    
+  
+*     
+    
+    `portable-sh-lab`
+    
+      
+    
+  
+
+  
+
+**Docker + QEMU flavored**
+
+  
+
+  
+*     
+    
+    `dockemu-sh`
+    
+      
+    
+  
+*     
+    
+    `sh-hostforge`
+    
+      
+    
+  
+*     
+    
+    `sh-matrix-runner`
+    
+      
+    
+  
+*     
+    
+    `script-matrix`
+    
+      
+    
+  
+*     
+    
+    `os-matrix-lab`
+    
+      
+    
+  
+*     
+    
+    `kernel-matrix-lab`
+    
+      
+    
+  
+*     
+    
+    `userland-matrix`
+    
+      
+    
+  
+
+  
+
+**Tiny/fun**
+
+  
+
+  
+*     
+    
+    `shelltrip`
+    
+      
+    
+  
+*     
+    
+    `shakedown`
+    
+      
+    
+  
+*     
+    
+    `shakedown-sh`
+    
+      
+    
+  
+*     
+    
+    `manyhost`
+    
+      
+    
+  
+*     
+    
+    `hosthopper`
+    
+      
+    
+  
+*     
+    
+    `shellcross`
+    
+      
+    
+  
+*     
+    
+    `portash`
+    
+      
+    
+  
+*     
+    
+    `sh-anywhere`
+    
+      
+    
+  
+
+  
+
+My pick: **`shakedown-sh`**.
+
+  
+
+It has the right vibe: “run this script through a shakedown across distros, kernels, architectures, shells, and weird environments.” It also leaves room for the project to become more than one script later.
+
+  
+
+Folder:
+
+  
+
+Bash
+
+    mkdir shakedown-shcd shakedown-sh
+
+  
+
+Runner-ish binary later could be:
+
+  
+
+Bash
+
+    shakedown ./examples/install-python.sh
+
+  
+
+More boring/professional pick: **`sh-platform-matrix`**.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+every-sh  
+  
+or maybe we could play more on the 'matrix' bit more...
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+`every-sh` is pretty good. Short, memorable, and says “try this shell script everywhere.”
+
+  
+
+Matrix-flavored options:
+
+  
+
+  
+*     
+    
+    `sh-matrix`
+    
+      
+    
+  
+*     
+    
+    `shell-matrix`
+    
+      
+    
+  
+*     
+    
+    `posix-matrix`
+    
+      
+    
+  
+*     
+    
+    `host-matrix`
+    
+      
+    
+  
+*     
+    
+    `platform-matrix`
+    
+      
+    
+  
+*     
+    
+    `matrix-sh`
+    
+      
+    
+  
+*     
+    
+    `sh-matrix-lab`
+    
+      
+    
+  
+*     
+    
+    `shell-matrix-lab`
+    
+      
+    
+  
+*     
+    
+    `sh-test-matrix`
+    
+      
+    
+  
+*     
+    
+    `portable-sh-matrix`
+    
+      
+    
+  
+*     
+    
+    `every-sh-matrix`
+    
+      
+    
+  
+*     
+    
+    `matrix-runner-sh`
+    
+      
+    
+  
+
+  
+
+More branded/playful:
+
+  
+
+  
+*     
+    
+    `shtrix`
+    
+      
+    
+  
+*     
+    
+    `shelltrix`
+    
+      
+    
+  
+*     
+    
+    `matrix-of-sh`
+    
+      
+    
+  
+*     
+    
+    `the-sh-matrix`
+    
+      
+    
+  
+*     
+    
+    `sh-manyworlds`
+    
+      
+    
+  
+*     
+    
+    `sh-everywhere`
+    
+      
+    
+  
+*     
+    
+    `multish`
+    
+      
+    
+  
+*     
+    
+    `omnish`
+    
+      
+    
+  
+*     
+    
+    `allsh`
+    
+      
+    
+  
+
+  
+
+My favorites:
+
+  
+
+    every-shsh-matrixshell-matrixmatrix-sh
+
+  
+
+I’d probably choose **`every-sh`** for the folder/repo and use “matrix” for the core concept inside it:
+
+  
+
+    every-sh/  matrix/  platforms/  examples/  runs/
+
+  
+
+Then the CLI can sound natural:
+
+  
+
+Bash
+
+    every-sh matrix run ./examples/simple.shevery-sh run ./examples/simple.sh --matrix dockerevery-sh run ./examples/simple.sh --matrix qemu
+
+  
+
+Project tagline:
+
+  
+
+>   
+> 
+> Run shell scripts through a matrix of userlands, kernels, architectures, and shells.
+> 
+>   
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+lets just do every-sh for now
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Nice. **`every-sh`** it is.
+
+  
+
+Bash
+
+    mkdir every-shcd every-shgit init
+
+  
+
+A clean starter shape:
+
+  
+
+    every-sh/  examples/    simple.sh  platforms/    docker/  runs/  every-sh  README.md
+
+  
+
+And maybe the first README line:
+
+  
+
+Markdown
+
+    # every-shRun shell scripts across many userlands, kernels, architectures, and shells.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+From ChatGPT, designed with FancyGPT
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
