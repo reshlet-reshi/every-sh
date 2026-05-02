@@ -1,16 +1,3 @@
-FancyGPT lets you beautify your threads, and store them for future reference or sharing with others.
-
-1.  Choose a style that you like
-2.  Add an optional snippet title
-3.  Exclude any messages that you don't want
-4.  Click and drag on ChatGPT messages to highlight content
-5.  Click "Save Image" to download your fancy snippet as an image
-6.  Click "Save PDF" to download your fancy snippet as a searchable PDF
-7.  Click "Save Text file" to download your fancy snippet as a text file (in markdown format)
-
-Note: This extension is reliant on ChatGPT's thread format and could break if things change.
-
-Don't show this info box each time
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -481,6 +468,4 @@ Markdown
 
     # every-shRun shell scripts across many userlands, kernels, architectures, and shells.
 
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-From ChatGPT, designed with FancyGPT
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
